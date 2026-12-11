@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PRESETS, TIMEFRAMES } from "@/domain/access";
+import { PRESETS, SYMBOLS, TIMEFRAMES, type SymbolId, type TimeframeId } from "@/domain/access";
 import { ChartPanel } from "@/components/chart-panel";
 
 export function ChartWorkspace({
@@ -13,7 +13,8 @@ export function ChartWorkspace({
   summary: string;
   notice: string | null;
 }) {
-  const [timeframe, setTimeframe] = useState<(typeof TIMEFRAMES)[number]>("1h");
+  const [symbol, setSymbol] = useState<SymbolId>("XAUUSD");
+  const [timeframe, setTimeframe] = useState<TimeframeId>("1h");
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>("Standard");
 
   return (
@@ -26,11 +27,17 @@ export function ChartWorkspace({
         <div className="controls">
           <label className="control">
             Symbol
-            <input value="SAMPLE" readOnly aria-readonly="true" />
+            <select value={symbol} disabled={!entitled} onChange={(event) => setSymbol(event.target.value as SymbolId)}>
+              {SYMBOLS.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="control">
             Timeframe
-            <select value={timeframe} disabled={!entitled} onChange={(event) => setTimeframe(event.target.value as (typeof TIMEFRAMES)[number])}>
+            <select value={timeframe} disabled={!entitled} onChange={(event) => setTimeframe(event.target.value as TimeframeId)}>
               {TIMEFRAMES.map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -53,7 +60,7 @@ export function ChartWorkspace({
       {notice ? <p className="banner">{notice}</p> : null}
       <p className="note">{summary}</p>
       {entitled ? (
-        <ChartPanel symbol="SAMPLE" timeframe={timeframe} preset={preset} />
+        <ChartPanel symbol={symbol} timeframe={timeframe} preset={preset} />
       ) : (
         <div className="chart-frame lock">
           <div>
@@ -65,7 +72,10 @@ export function ChartWorkspace({
           </div>
         </div>
       )}
-      <p className="note">SAMPLE is a placeholder symbol. No market feed is connected. Preset names are resolved on the server.</p>
+      <p className="note">
+        Delayed candles only, for XAUUSD, USTEC100, and BTCUSD. The current bar is not shown. No orders. The study is
+        not drawn.
+      </p>
     </section>
   );
 }

@@ -130,10 +130,10 @@ export function ChartPanel({
     return () => chart.remove();
   }, [payload]);
 
-  if (!payload) {
+  if (!payload || payload.candles.length === 0) {
     return (
       <div className="chart-frame lock">
-        <p>{message}</p>
+        <p>{payload && payload.candles.length === 0 ? "No closed bars are stored for this symbol yet." : message}</p>
       </div>
     );
   }
@@ -143,6 +143,7 @@ export function ChartPanel({
       <div className="chart-frame">
         <div ref={node} className="chart-canvas" />
       </div>
+      {payload.series.length > 0 || payload.markers.length > 0 ? (
       <ul className="legend">
         {payload.series.filter((series) => titles.has(series.title)).map((series) => {
           const last = series.points[series.points.length - 1];
@@ -158,6 +159,7 @@ export function ChartPanel({
           </li>
         ))}
       </ul>
+      ) : null}
     </>
   );
 }

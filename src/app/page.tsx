@@ -38,7 +38,7 @@ export default function HomePage() {
           <div className="split">
             <article className="card">
               <h2>Chart</h2>
-              <p>One chart. The series is computed on the server and sent as plot values.</p>
+              <p>One chart. Delayed price bars are stored on the server. The study is not drawn until it is ported.</p>
             </article>
             <article className="card">
               <h2>Alerts</h2>
@@ -55,7 +55,7 @@ export default function HomePage() {
               <li>This does not place trades and it does not connect to a broker.</li>
               <li>It is a charting tool, not advice.</li>
               <li>Labels on past bars are hypothetical.</li>
-              <li>The market is one asset class, named when its data license is signed.</li>
+              <li>Delayed candles cover XAUUSD, USTEC100, and BTCUSD. A licensed feed is still required before a sale.</li>
             </ul>
           </div>
         </div>

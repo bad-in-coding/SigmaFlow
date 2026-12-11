@@ -45,15 +45,24 @@ Checkout is implemented and switched off. `CHECKOUT_ENABLED` must be the string 
 
 ## Chart contract
 
-`GET /api/series` requires a signed-in member with an active entitlement. The response is candles, three series titled SigmaFlow, Stop, and Target, and markers whose text is Long or Short. The current body is a fixed sample so it is obvious the values come from the server. There is no study in the client.
+`GET /api/series` requires a signed-in member with an active entitlement. The response is candles, and may include series titled SigmaFlow, Stop, and Target, and markers whose text is Long or Short. The study is not ported, so series and markers are empty. The browser does not receive a formula. Unpaid requests get no candles.
 
-Preset labels are Conservative, Standard, and Sensitive. The server accepts the label and does not return a parameter map. Symbol search is limited to the placeholder `SAMPLE` until a feed exists.
+An entitled request stores closed bars in Postgres and serves those rows back. The three symbols are:
+
+| Symbol | What it is | Source | Delay |
+| --- | --- | --- | --- |
+| BTCUSD | Bitcoin in USD | Binance public klines for BTCUSDT, from `data-api.binance.vision` (the same kline payload as `api.binance.com`; that host returned HTTP 451 from this network) | The forming candle is dropped. On a 1-hour chart the newest bar is the last completed hour, so the delay is up to one hour. |
+| XAUUSD | Gold in USD | Yahoo Finance chart for `GC=F`, the COMEX gold futures contract. This is the public gold series that responded. It is not a broker spot feed. | The forming hour is dropped. After that, the newest closed hour was about 14 minutes old when checked at 13:14 UTC on 11 December 2026. |
+| USTEC100 | Nasdaq-100 | Yahoo Finance chart for `^NDX`, the cash Nasdaq-100 index | The forming bar is dropped. The index only prints during the US cash session. Before the open on 11 December 2026 the newest bar was the prior session's close. |
+
+Preset labels are Conservative, Standard, and Sensitive. The server accepts the label and does not return a parameter map. The chart can switch among XAUUSD, USTEC100, and BTCUSD.
 
 The chart is [Lightweight Charts](https://www.tradingview.com/), Apache License 2.0. The attribution required by that license is on the disclaimer and in `THIRD_PARTY_NOTICES.md`. The in-chart logo is off because the page already carries the notice and the link. Do not add a TradingView widget, Advanced Charts, or invite-only script delivery.
 
 ## Intentionally not built
 
-- A market-data vendor, a display license, and stored bars. No feed is connected.
+- A licensed market-data contract. The three symbols above are delayed public candles so the chart can be used before that contract. They are not a feed you can sell. Checkout stays off.
+- A broker connection or order entry.
 - The flagship port and a Pine parity check. There is no study in this repository, and none should be added to the client, the database, or an API response.
 - The always-on worker that will ingest bars, run the study, and send bar-close alerts. A Vercel function is the wrong place for that loop. Alert entitlement is already on the membership; delivery is not.
 - Email and chat delivery, feed-lag paging, and Stripe failure paging.
@@ -64,7 +73,7 @@ The chart is [Lightweight Charts](https://www.tradingview.com/), Apache License 
 
 1. Name the one asset class.
 2. Sign one vendor contract that allows showing that data to paying subscribers, and know the fee.
-3. Store history and live bars from that vendor.
+3. Replace the public delayed candles with history and live bars from that vendor.
 4. Port the flagship on the worker. Keep it out of this web app.
 5. Record a parity check against the same candles, and have it signed.
 6. Review the chart response and the client bundle: plot values and markers only.

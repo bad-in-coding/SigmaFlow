@@ -1,8 +1,9 @@
 import { readSeriesQuery } from "@/domain/access";
+import { chartResponse } from "@/domain/candles";
 import { currentClerkUserId } from "@/server/auth";
+import { loadCandles } from "@/server/bar-store";
 import { readEntitlement } from "@/server/billing";
 import { jsonError, jsonOk } from "@/server/http";
-import { sampleSeries } from "@/server/series-stub";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,8 +19,9 @@ export async function GET(request: Request) {
   if (!entitlement.chart) return jsonError("not_entitled", 403);
 
   try {
-    return jsonOk(sampleSeries(query));
+    const candles = await loadCandles(query.symbol, query.timeframe);
+    return jsonOk(chartResponse({ symbol: query.symbol, timeframe: query.timeframe, candles }));
   } catch {
-    return jsonError("unavailable", 500);
+    return jsonError("unavailable", 503);
   }
 }

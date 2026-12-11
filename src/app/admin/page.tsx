@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { planLabel } from "@/domain/labels";
 import { adminSnapshot } from "@/server/admin";
+import { storedBarSummary } from "@/server/bar-store";
 import { clerkConfigured, currentClerkUserId, isAdmin } from "@/server/auth";
 
 export const metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -27,6 +28,7 @@ export default async function AdminPage() {
   }
 
   const snapshot = await adminSnapshot();
+  const storedBars = await storedBarSummary();
   return (
     <section className="admin-page">
       <p className="eyebrow">Admin sketch</p>
@@ -66,6 +68,35 @@ export default async function AdminPage() {
                       <td className={customer.chart ? "status-on" : "status-off"}>{customer.chart ? "On" : "Off"}</td>
                       <td className={customer.alerts ? "status-on" : "status-off"}>{customer.alerts ? "On" : "Off"}</td>
                       <td>{customer.reason}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          <h2>Stored bars</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Timeframe</th>
+                  <th>Bars</th>
+                  <th>Latest</th>
+                </tr>
+              </thead>
+              <tbody>
+                {storedBars.length === 0 ? (
+                  <tr>
+                    <td colSpan={4}>No bars stored yet.</td>
+                  </tr>
+                ) : (
+                  storedBars.map((row) => (
+                    <tr key={`${row.symbol}-${row.timeframe}`}>
+                      <td>{row.symbol}</td>
+                      <td>{row.timeframe}</td>
+                      <td>{row.count}</td>
+                      <td>{formatUtc(row.latest)}</td>
                     </tr>
                   ))
                 )}

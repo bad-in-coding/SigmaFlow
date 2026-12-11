@@ -29,6 +29,14 @@ describe("product surface", () => {
     }
   });
 
+  it("keeps vendor tickers and hosts off the pages", () => {
+    const files = walk("src").filter((file) => file.startsWith("src/app/") || file.startsWith("src/components/"));
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).not.toMatch(/BTCUSDT|GC=F|\^NDX|binance\.vision|finance\.yahoo/);
+    }
+  });
+
   it("keeps the chart canvas free of the library mark and draws only supplied points", () => {
     const chart = readFileSync("src/components/chart-panel.tsx", "utf8");
     expect(chart).toContain("attributionLogo: false");

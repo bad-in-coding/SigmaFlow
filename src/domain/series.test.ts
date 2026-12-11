@@ -43,8 +43,9 @@ describe("sample series", () => {
   });
 
   it("accepts a preset label and drops it before the payload is built", () => {
-    const query = readSeriesQuery(new URLSearchParams({ symbol: "SAMPLE", timeframe: "4h", preset: "Sensitive" }));
-    expect(query).toEqual({ symbol: "SAMPLE", timeframe: "4h" });
+    const query = readSeriesQuery(new URLSearchParams({ symbol: "BTCUSD", timeframe: "4h", preset: "Sensitive" }));
+    expect(query).toEqual({ symbol: "BTCUSD", timeframe: "4h" });
+    expect(readSeriesQuery(new URLSearchParams({ symbol: "SAMPLE" }))).toBeNull();
     expect(readSeriesQuery(new URLSearchParams({ preset: "fast" }))).toBeNull();
   });
 
